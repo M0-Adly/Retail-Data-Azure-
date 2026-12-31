@@ -27,13 +27,13 @@ These static reconstructions show both Power BI pages, including the filters, KP
 
 ### Retail sales performance
 
-![Sales overview filtered to Los Angeles and Buy One Get One](docs/images/sales-overview.png)
+[![Sales overview filtered to Los Angeles and Buy One Get One](docs/images/sales-overview.png)](docs/images/sales-overview.png)
 
 With Los Angeles and Buy One Get One selected, warehouse clubs account for about 0.40M of the 867.46K displayed revenue. The page also breaks down sales by month, customer category and product.
 
 ### Price change impact
 
-![Projected results for a two percent price increase across all stores](docs/images/price-impact.png)
+[![Projected results for a two percent price increase across all stores](docs/images/price-impact.png)](docs/images/price-impact.png)
 
 With all slicers set to All, the **+2% price scenario** projects a $1.96M revenue increase. Warehouse clubs contribute $0.89M of that projection. The Power BI model and its measure definitions are outside this repository.
 
