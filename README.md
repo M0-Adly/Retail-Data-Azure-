@@ -6,6 +6,37 @@ The central modeling problem is that **one transaction can contain several produ
 
 [Project post on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7484593151396139009/) · [PySpark notebook](transformation.ipynb) · [Synapse T-SQL](mysql-code.sql) · [Reporting views](#reporting-views) · [Run guide](#run-guide)
 
+## Architecture
+
+[![Azure retail pipeline from ADLS through Synapse Spark and dedicated SQL pool to Power BI](docs/images/architecture.png)](docs/images/architecture.png)
+
+Follow the top row from left to right, then the bottom row from right to left. Within Spark, each stage builds on the previous DataFrame. The notebook writes all three layers as CSV without rereading the intermediate files. Only Gold feeds the SQL staging tables.
+
+| Stage | ADLS path relative to the container | What happens |
+| --- | --- | --- |
+| Landing | `raw/raw retail/` | Read a list of CSV or Excel files using a common 13-column schema. |
+| Bronze | `bronze/transactions/batch_date=<date>/` | Add an ingestion timestamp and source batch date to the parsed rows. |
+| Silver | `silver/transactions/` | Trim text, normalize categories, parse dates and numeric fields, and split the product list. |
+| Gold | `gold/<table>/` | Generate dimension keys and export seven related datasets. |
+
+Silver requires a non-null transaction ID and date, positive item count, non-negative cost and a product array with at least one element. It then keeps one row per transaction ID within the batch. Conflicting duplicates have no explicit tie-breaker.
+
+## Power BI report
+
+These charts redraw selected figures from two Power BI screenshots. Values retain the rounding and filters shown in each report. The pages use different filters, so their revenue figures are not directly comparable.
+
+### Retail sales performance
+
+![Sales overview filtered to Los Angeles and Buy One Get One](docs/images/sales-overview.png)
+
+With Los Angeles and Buy One Get One selected, warehouse clubs account for about 0.40M of the 867.46K displayed revenue. The original page also breaks down sales by month, customer category and product.
+
+### Price change impact
+
+![Projected results for a two percent price increase across all stores](docs/images/price-impact.png)
+
+With all slicers set to All, the **+2% price scenario** projects a $1.96M revenue increase. Warehouse clubs contribute $0.89M of that projection. The Power BI model and its measure definitions are outside this repository.
+
 ## Recorded batch
 
 The saved [notebook output](transformation.ipynb) covers **1 January 2020 to 18 May 2024**. These counts come from the Spark run before the warehouse load.
@@ -16,45 +47,6 @@ The saved [notebook output](transformation.ipynb) covers **1 January 2020 to 18 
 
 > [!IMPORTANT]
 > The saved run has **5,523 more sales rows than Silver transactions**. Reconcile these before using revenue totals. One possible cause is the date join. Spark keeps distinct combinations of timestamp and season in `DimDate`, then joins on timestamp alone. Check for timestamps with multiple date keys in Gold and compare row counts after each dimension join. SQL converts the timestamps to calendar dates, so investigate the original timestamps in Spark first.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    subgraph lake["Azure Data Lake Storage Gen2"]
-        L["Landing · CSV or Excel"]
-        B["Bronze · Source fields and batch metadata"]
-        S["Silver · Validated transactions"]
-        G["Gold · Five dimensions, sales and product bridge"]
-    end
-    L --> P["Azure Synapse Analytics · PySpark notebook"]
-    P --> B
-    P --> S
-    P --> G
-    subgraph sql["Synapse dedicated SQL pool"]
-        E["stg · External tables"] -->|INSERT INTO| D["dw · Star schema"]
-        D --> V["Six T-SQL views"]
-    end
-    G -->|CSV| E
-    V --> BI["Power BI reports"]
-    classDef storage fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
-    classDef compute fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-    classDef report fill:#fef3c7,stroke:#d97706,color:#78350f
-    class L,B,S,G storage
-    class P,E,D,V compute
-    class BI report
-```
-
-The arrows show reads and writes. Within Spark, each stage builds on the previous DataFrame. The notebook writes all three layers as CSV without rereading the intermediate files. Only Gold feeds the SQL staging tables.
-
-| Stage | ADLS path relative to the container | What happens |
-| --- | --- | --- |
-| Landing | `raw/raw retail/` | Read a list of CSV or Excel files using a common 13-column schema. |
-| Bronze | `bronze/transactions/batch_date=<date>/` | Add an ingestion timestamp and source batch date to the parsed rows. |
-| Silver | `silver/transactions/` | Trim text, normalize categories, parse dates and numeric fields, and split the product list. |
-| Gold | `gold/<table>/` | Generate dimension keys and export seven related datasets. |
-
-Silver requires a non-null transaction ID and date, positive item count, non-negative cost and a product array with at least one element. It then keeps one row per transaction ID within the batch. Conflicting duplicates have no explicit tie-breaker.
 
 ## Warehouse model
 
