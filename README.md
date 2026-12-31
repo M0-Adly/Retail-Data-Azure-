@@ -6,6 +6,24 @@ The dataset has a million transactions from January 2020 to May 2024. Each row l
 
 [Project post on LinkedIn](https://www.linkedin.com/feed/update/urn:li:activity:7484593151396139009/) · [PySpark notebook](transformation.ipynb) · [SQL queries](mysql-code.sql)
 
+## Power BI dashboards
+
+### Retail sales performance
+
+With the Buy One Get One promotion selected in Los Angeles, warehouse clubs accounted for about $400K of the $867K shown. Monthly sales were lowest in July at $58K.
+
+[![Retail sales in Los Angeles by customer category, store type, month and product](docs/images/sales-overview.jpg)](docs/images/sales-overview.jpg?raw=true)
+
+[View the full sales dashboard](docs/images/sales-overview.jpg?raw=true)
+
+### Price change impact
+
+I used the price slider to explore a 2% increase across all stores. The report projects $1.96M in additional revenue, with $890K coming from warehouse clubs.
+
+[![Power BI price scenario showing current and projected revenue, store impact and projected profit by customer category](docs/images/price-impact.jpg)](docs/images/price-impact.jpg?raw=true)
+
+[View the full price scenario](docs/images/price-impact.jpg?raw=true)
+
 ## From a receipt to a sales report
 
 ![Retail files flow through ADLS Gen2 and Synapse Spark into a dedicated SQL pool and Power BI](docs/images/architecture.png)
@@ -15,21 +33,6 @@ I used PySpark in Synapse to read the transaction files and write three sets of 
 Take a receipt for tea and milk that costs $12.50. If I put the full amount against both products, the same sale adds $25 to the report. Instead, I keep the $12.50 in `FactSales` and link the receipt to tea and milk through two rows in `FactProductBridge`. That lets me count how often the pair appears together without assigning a price to either item.
 
 The [Synapse SQL script](mysql-code.sql) includes the table definitions, six reporting views and the query I used to find frequent product pairs.
-
-## Power BI
-
-**Sales overview** — With Los Angeles and the buy-one-get-one promotion selected, warehouse clubs account for about $400K of the $867K shown. July was the lowest month in that view at $58K.
-
-**Price change** — I used a what-if slider to see how a price change would affect revenue. With all stores included, a 2% increase gives a projected difference of $1.96M.
-
-<details>
-<summary>View both report pages (redrawn previews)</summary>
-
-[![Los Angeles sales by month, customer category, store type and product](docs/images/sales-overview.png)](docs/images/sales-overview.png)
-
-[![Current and projected monthly revenue with a 2% price increase](docs/images/price-impact.png)](docs/images/price-impact.png)
-
-</details>
 
 ## A check on the sales totals
 
