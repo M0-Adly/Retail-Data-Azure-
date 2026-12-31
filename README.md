@@ -23,13 +23,13 @@ Silver requires a non-null transaction ID and date, positive item count, non-neg
 
 ## Power BI report
 
-These charts redraw selected figures from two Power BI screenshots. Values retain the rounding and filters shown in each report. The pages use different filters, so their revenue figures are not directly comparable.
+These static reconstructions show both Power BI pages, including the filters, KPI cards and charts. Select an image to view it at full size. Values retain the rounding and filters shown in each report. The pages use different filters, so their revenue figures are not directly comparable.
 
 ### Retail sales performance
 
 ![Sales overview filtered to Los Angeles and Buy One Get One](docs/images/sales-overview.png)
 
-With Los Angeles and Buy One Get One selected, warehouse clubs account for about 0.40M of the 867.46K displayed revenue. The original page also breaks down sales by month, customer category and product.
+With Los Angeles and Buy One Get One selected, warehouse clubs account for about 0.40M of the 867.46K displayed revenue. The page also breaks down sales by month, customer category and product.
 
 ### Price change impact
 
